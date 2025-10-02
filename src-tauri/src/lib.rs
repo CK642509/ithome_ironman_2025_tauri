@@ -24,18 +24,8 @@ pub fn run() {
     Builder::default()
         .plugin(tauri_plugin_store::Builder::new().build())
         .plugin(tauri_plugin_opener::init())
-        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_notification::init())
         .invoke_handler(tauri::generate_handler![greet])
-        .setup(|app| {
-
-            let ans = app.dialog()
-                .message("File not found")
-                .kind(MessageDialogKind::Error)
-                .title("Warning")
-                .blocking_show();
-
-            Ok(())
-        })
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

@@ -1,63 +1,36 @@
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
 import { invoke } from "@tauri-apps/api/core";
-import {
-  isPermissionGranted,
-  requestPermission,
-  sendNotification,
-} from "@tauri-apps/plugin-notification";
-import { registerActionTypes } from "@tauri-apps/plugin-notification";
+import { resolveResource } from '@tauri-apps/api/path'
+import { readTextFile } from '@tauri-apps/plugin-fs'
 
 const greetMsg = ref("");
 const name = ref("");
 const greetName = ref("");
+const appConfig = ref(null)
+const configPath = ref("")
 
 onMounted(async () => {
-  await registerActionTypes([
-    {
-      id: "messages",
-      actions: [
-        {
-          id: "reply",
-          title: "Reply",
-          input: true,
-          inputButtonTitle: "Send",
-          inputPlaceholder: "Type your reply...",
-        },
-        {
-          id: "mark-read",
-          title: "Mark as Read",
-          foreground: false,
-        },
-      ],
-    },
-  ]);
-});
+  try {
+    // 解析資源檔案的實際路徑
+    configPath.value = await resolveResource('../public/config.json')
+    console.log('設定檔路徑：', configPath.value)
+    
+    // 讀取檔案內容
+    const configData = await readTextFile(configPath.value)
+    const config = JSON.parse(configData)
+    
+    console.log('載入的設定：', config)
+    appConfig.value = config
+  } catch (error) {
+    console.error('無法載入設定檔：', error)
+  }
+})
 
 async function greet() {
   // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
   greetMsg.value = await invoke("greet", { name: name.value });
   greetName.value = name.value;
-
-  // Do you have permission to send a notification?
-  let permissionGranted = await isPermissionGranted();
-
-  // If not we need to request it
-  if (!permissionGranted) {
-    const permission = await requestPermission();
-    permissionGranted = permission === "granted";
-  }
-
-  // Once permission has been granted we can send the notification
-  if (permissionGranted) {
-    sendNotification({
-      title: "鐵人賽",
-      body: `Hi ${name.value}！要不要一起寫鐵人賽？`,
-      attachments: [
-        { id: "image-1", url: "asset:///vue.svg" }, // 不知道為什麼沒有效果
-      ],
-    });
-  }
 }
 </script>
 
@@ -83,6 +56,8 @@ async function greet() {
       <button type="submit">Greet</button>
     </form>
     <p>{{ greetMsg }}</p>
+    <p>{{ configPath }}</p>
+    <p>{{ appConfig }}</p>
   </main>
 </template>
 

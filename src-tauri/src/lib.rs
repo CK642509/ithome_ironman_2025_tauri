@@ -1,7 +1,6 @@
 // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-use tauri::{Builder, AppHandle, Manager, App};
+use tauri::{Builder, AppHandle};
 use tauri_plugin_store::StoreExt;
-use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
 
 #[tauri::command]
 fn greet(name: &str, app: AppHandle) -> Result<String, String> {
@@ -24,18 +23,7 @@ pub fn run() {
     Builder::default()
         .plugin(tauri_plugin_store::Builder::new().build())
         .plugin(tauri_plugin_opener::init())
-        .plugin(tauri_plugin_notification::init())
-        .setup(|app| {
-            use tauri_plugin_notification::NotificationExt;
-            app.notification()
-                .builder()
-                .title("Tauri")
-                .body("Tauri is awesome")
-                .show()
-                .unwrap();
-
-            Ok(())
-        })
+        .plugin(tauri_plugin_fs::init())
         .invoke_handler(tauri::generate_handler![greet])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

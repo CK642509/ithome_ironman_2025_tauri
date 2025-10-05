@@ -23,6 +23,12 @@
     "core:window:allow-set-title",
     "store:default",
     "dialog:default",
-    "notification:default"
+    "notification:default",
+    "fs:default",
+    "core:path:default",
+    {
+      "identifier": "fs:scope", 
+      "allow": ["$APPDATA/**/*", "$APPLOCALDATA/**/*", "$RESOURCE/**/*"]
+    }
   ]
 }

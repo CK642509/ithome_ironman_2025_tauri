@@ -27,8 +27,13 @@
     "fs:default",
     "core:path:default",
     {
-      "identifier": "fs:scope", 
-      "allow": ["$APPDATA/**/*", "$APPLOCALDATA/**/*", "$RESOURCE/**/*"]
-    }
+      "identifier": "fs:scope",
+      "allow": [
+        "$APPDATA/**/*",
+        "$APPLOCALDATA/**/*",
+        "$RESOURCE/**/*"
+      ]
+    },
+    "log:default"
   ]
 }

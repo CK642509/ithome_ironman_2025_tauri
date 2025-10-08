@@ -1,20 +1,20 @@
 // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
 use tauri::{Builder, AppHandle};
-use tauri_plugin_store::StoreExt;
+use chrono::Local;
+// use tauri_plugin_log::{Target, TargetKind};
 
 #[tauri::command]
-fn greet(name: &str, app: AppHandle) -> Result<String, String> {
-    // 取得 store 實例
-    let store = app.store("user-data.json").map_err(|e| e.to_string())?;
+fn greet(name: &str, _app: AppHandle) -> Result<String, String> {
+    log::info!("開始處理資料: {}", name);
     
-    // 儲存姓名到 store
-    store.set("name", serde_json::Value::String(name.to_string()));
-    
-    // 儲存 store 到檔案
-    if let Err(e) = store.save() {
-        return Err(format!("Failed to save store: {}", e));
+    // 處理邏輯
+    if name.is_empty() {
+        log::warn!("收到空白資料");
+        return Err("資料不能為空".to_string());
     }
-    
+
+    log::debug!("資料處理完成，長度: {}", name.len());
+
     Ok(format!("Hello, {}! You've been greeted from Rust!", name))
 }
 
@@ -24,6 +24,20 @@ pub fn run() {
         .plugin(tauri_plugin_store::Builder::new().build())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_fs::init())
+        .plugin(tauri_plugin_log::Builder::new()
+            .format(|out, message, record| {
+                let now = Local::now();
+                out.finish(format_args!(
+                "{} | {} | {}:{} | {}",
+                now.format("%Y-%m-%d %H:%M:%S%.3f"),
+                record.level(),
+                record.target(),
+                record.line().unwrap_or_default(),
+                message
+                ))
+            })
+            .build()
+        )
         .invoke_handler(tauri::generate_handler![greet])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

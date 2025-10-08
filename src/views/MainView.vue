@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
 import { invoke } from "@tauri-apps/api/core";
-import { resolveResource } from '@tauri-apps/api/path'
-import { readTextFile } from '@tauri-apps/plugin-fs'
+import { info, error } from '@tauri-apps/plugin-log';
 
 const greetMsg = ref("");
 const name = ref("");
@@ -11,21 +10,19 @@ const appConfig = ref(null)
 const configPath = ref("")
 
 onMounted(async () => {
-  try {
-    // 解析資源檔案的實際路徑
-    configPath.value = await resolveResource('../public/config.json')
-    console.log('設定檔路徑：', configPath.value)
-    
-    // 讀取檔案內容
-    const configData = await readTextFile(configPath.value)
-    const config = JSON.parse(configData)
-    
-    console.log('載入的設定：', config)
-    appConfig.value = config
-  } catch (error) {
-    console.error('無法載入設定檔：', error)
-  }
+  testLog();
 })
+
+const testLog = async () => {
+  await info('使用者點擊了測試按鈕');
+  
+  try {
+    // 一些可能失敗的操作
+    throw new Error('模擬錯誤');
+  } catch (err: any) {
+    await error(`發生錯誤: ${err.message}`);
+  }
+};
 
 async function greet() {
   // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/

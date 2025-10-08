@@ -1,7 +1,5 @@
 // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
 use tauri::{Builder, AppHandle};
-use chrono::Local;
-// use tauri_plugin_log::{Target, TargetKind};
 
 #[tauri::command]
 fn greet(name: &str, _app: AppHandle) -> Result<String, String> {
@@ -21,23 +19,9 @@ fn greet(name: &str, _app: AppHandle) -> Result<String, String> {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     Builder::default()
-        .plugin(tauri_plugin_store::Builder::new().build())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_fs::init())
-        .plugin(tauri_plugin_log::Builder::new()
-            .format(|out, message, record| {
-                let now = Local::now();
-                out.finish(format_args!(
-                "{} | {} | {}:{} | {}",
-                now.format("%Y-%m-%d %H:%M:%S%.3f"),
-                record.level(),
-                record.target(),
-                record.line().unwrap_or_default(),
-                message
-                ))
-            })
-            .build()
-        )
+        .plugin(tauri_plugin_deep_link::init())
         .invoke_handler(tauri::generate_handler![greet])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

@@ -37,5 +37,12 @@
       "icons/icon.ico"
     ],
     "resources": ["../public/sample.txt", "../public/config.json", "assets/*"]
+  },
+  "plugins": {
+    "deep-link": {
+      "desktop": {
+        "schemes": ["something", "my-tauri-app", "ithome"]
+      }
+    }
   }
 }

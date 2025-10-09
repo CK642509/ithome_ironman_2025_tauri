@@ -1,26 +1,29 @@
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
 import { invoke } from "@tauri-apps/api/core";
-import { info, error } from '@tauri-apps/plugin-log';
+import { getCurrent, onOpenUrl } from '@tauri-apps/plugin-deep-link';
 
 const greetMsg = ref("");
 const name = ref("");
 const greetName = ref("");
-const appConfig = ref(null)
-const configPath = ref("")
 
 onMounted(async () => {
-  testLog();
+  testDeepLink();
+
+  // 監聽新的 Deep Link 請求
+  await onOpenUrl((urls) => {
+    console.log('deep link:', urls);
+    // 處理傳入的 URLs
+  });
 })
 
-const testLog = async () => {
-  await info('使用者點擊了測試按鈕');
-  
-  try {
-    // 一些可能失敗的操作
-    throw new Error('模擬錯誤');
-  } catch (err: any) {
-    await error(`發生錯誤: ${err.message}`);
+const testDeepLink = async () => {
+  // 檢查是否透過 Deep Link 啟動
+  const startUrls = await getCurrent();
+  console.log('startUrls:', startUrls);
+  if (startUrls) {
+    // App was likely started via a deep link
+    console.log('應用程式透過 Deep Link 啟動:', startUrls);
   }
 };
 
@@ -53,8 +56,6 @@ async function greet() {
       <button type="submit">Greet</button>
     </form>
     <p>{{ greetMsg }}</p>
-    <p>{{ configPath }}</p>
-    <p>{{ appConfig }}</p>
   </main>
 </template>
 

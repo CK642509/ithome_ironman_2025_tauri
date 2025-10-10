@@ -36,13 +36,15 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "resources": ["../public/sample.txt", "../public/config.json", "assets/*"]
+    "createUpdaterArtifacts": true
   },
   "plugins": {
-    "deep-link": {
-      "desktop": {
-        "schemes": ["something", "my-tauri-app", "ithome"]
-      }
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDQxNTVBQUMxNzIyRThENzAKUldSd2pTNXl3YXBWUWZsYXZQNTlETnBxUkp1NlBMTjQwNnVjZUJTdU1ORStabWZ2eW03UzQ3WC8K",
+      "endpoints": [
+        "https://releases.myapp.com/{{target}}/{{arch}}/{{current_version}}",
+        "https://github.com/user/repo/releases/latest/download/latest.json"
+      ]
     }
   }
 }

@@ -1,31 +1,45 @@
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
 import { invoke } from "@tauri-apps/api/core";
-import { getCurrent, onOpenUrl } from '@tauri-apps/plugin-deep-link';
+import { checkStatus, authenticate } from '@tauri-apps/plugin-biometric';
 
 const greetMsg = ref("");
 const name = ref("");
 const greetName = ref("");
 
-onMounted(async () => {
-  testDeepLink();
+const options = {
+  // Set true if you want the user to be able to authenticate using phone password
+  allowDeviceCredential: false,
+  cancelTitle: "Feature won't work if Canceled",
 
-  // 監聽新的 Deep Link 請求
-  await onOpenUrl((urls) => {
-    console.log('deep link:', urls);
-    // 處理傳入的 URLs
-  });
-})
+  // iOS only feature
+  fallbackTitle: 'Sorry, authentication failed',
 
-const testDeepLink = async () => {
-  // 檢查是否透過 Deep Link 啟動
-  const startUrls = await getCurrent();
-  console.log('startUrls:', startUrls);
-  if (startUrls) {
-    // App was likely started via a deep link
-    console.log('應用程式透過 Deep Link 啟動:', startUrls);
-  }
+  // Android only features
+  title: 'Tauri feature',
+  subtitle: 'Authenticate to access the locked Tauri function',
+  confirmationRequired: true,
 };
+
+onMounted(async () => {
+  const status = await checkStatus();
+  if (status.isAvailable) {
+    console.log('Yes! Biometric Authentication is available');
+  } else {
+    console.log(
+      'No! Biometric Authentication is not available due to ' + status.error
+    );
+  }
+
+  try {
+    await authenticate('This feature is locked', options);
+    console.log(
+      'Hooray! Successfully Authenticated! We can now perform the locked Tauri function!'
+    );
+  } catch (err: any) {
+    console.log('Oh no! Authentication failed because ' + err.message);
+  }
+});
 
 async function greet() {
   // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
